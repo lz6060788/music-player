@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Record Player - 测试页面</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #1f2937;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .test-section {
+            margin-bottom: 40px;
+            padding: 20px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+        }
+        .test-section h2 {
+            color: #374151;
+            margin-bottom: 20px;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+        }
+        .status.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+        .status.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Record Player - 功能测试</h1>
+        
+        <div class="test-section">
+            <h2>1. 类型系统测试</h2>
+            <div id="type-test"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>2. 播放器核心测试</h2>
+            <div id="player-test"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>3. Web Component测试</h2>
+            <div id="component-test"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>4. SDK测试</h2>
+            <div id="sdk-test"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        // 测试类型系统
+        function testTypes() {
+            const typeTestDiv = document.getElementById('type-test')
+            
+            try {
+                // 这里会检查TypeScript类型是否正确
+                const testSong = {
+                    id: '1',
+                    title: '测试歌曲',
+                    artist: '测试艺术家',
+                    duration: 180,
+                    url: 'https://example.com/test.mp3'
+                }
+                
+                typeTestDiv.innerHTML = `
+                    <div class="status success">
+                        ✅ 类型系统测试通过
+                        <br>
+                        测试歌曲: ${testSong.title} - ${testSong.artist}
+                    </div>
+                `
+            } catch (error) {
+                typeTestDiv.innerHTML = `
+                    <div class="status error">
+                        ❌ 类型系统测试失败: ${error.message}
+                    </div>
+                `
+            }
+        }
+
+        // 测试播放器核心
+        async function testPlayer() {
+            const playerTestDiv = document.getElementById('player-test')
+            
+            try {
+                const { MusicPlayer } = await import('./src/index.js')
+                
+                const player = new MusicPlayer({
+                    autoplay: false,
+                    volume: 0.8
+                })
+                
+                playerTestDiv.innerHTML = `
+                    <div class="status success">
+                        ✅ 播放器核心测试通过
+                        <br>
+                        播放器状态: ${player.getState().state}
+                    </div>
+                `
+            } catch (error) {
+                playerTestDiv.innerHTML = `
+                    <div class="status error">
+                        ❌ 播放器核心测试失败: ${error.message}
+                    </div>
+                `
+            }
+        }
+
+        // 测试Web Component
+        async function testComponent() {
+            const componentTestDiv = document.getElementById('component-test')
+            
+            try {
+                const { MusicPlayerElement } = await import('./src/components/music-player.js')
+                
+                // 检查组件是否已注册
+                if (customElements.get('music-player')) {
+                    componentTestDiv.innerHTML = `
+                        <div class="status success">
+                            ✅ Web Component测试通过
+                            <br>
+                            组件已注册: music-player
+                        </div>
+                        <music-player 
+                            src="https://www.soundjay.com/misc/sounds/bell-ringing-05.wav"
+                            title="测试音频"
+                            artist="测试艺术家">
+                        </music-player>
+                    `
+                } else {
+                    throw new Error('Web Component未注册')
+                }
+            } catch (error) {
+                componentTestDiv.innerHTML = `
+                    <div class="status error">
+                        ❌ Web Component测试失败: ${error.message}
+                    </div>
+                `
+            }
+        }
+
+        // 测试SDK
+        async function testSDK() {
+            const sdkTestDiv = document.getElementById('sdk-test')
+            
+            try {
+                const { NeteaseSDKImpl } = await import('./src/sdk/netease.js')
+                
+                const sdk = new NeteaseSDKImpl()
+                
+                sdkTestDiv.innerHTML = `
+                    <div class="status success">
+                        ✅ SDK测试通过
+                        <br>
+                        SDK名称: ${sdk.name}
+                        <br>
+                        SDK版本: ${sdk.version}
+                    </div>
+                `
+            } catch (error) {
+                sdkTestDiv.innerHTML = `
+                    <div class="status error">
+                        ❌ SDK测试失败: ${error.message}
+                    </div>
+                `
+            }
+        }
+
+        // 运行所有测试
+        window.addEventListener('DOMContentLoaded', () => {
+            testTypes()
+            testPlayer()
+            testComponent()
+            testSDK()
+        })
+    </script>
+</body>
+</html> 

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Record Player - 基础示例</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #1f2937;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .player-section {
+            margin-bottom: 40px;
+        }
+        .player-section h2 {
+            color: #374151;
+            margin-bottom: 20px;
+        }
+        .code-block {
+            background: #f3f4f6;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Record Player - 基础示例</h1>
+        
+        <div class="player-section">
+            <h2>1. 基础播放器</h2>
+            <p>使用Web Component方式的基础播放器：</p>
+            <music-player 
+                src="https://www.soundjay.com/misc/sounds/bell-ringing-05.wav"
+                title="示例音频"
+                artist="Record Player">
+            </music-player>
+        </div>
+
+        <div class="player-section">
+            <h2>2. 编程方式使用</h2>
+            <p>通过JavaScript创建和控制播放器：</p>
+            <div id="programmatic-player"></div>
+            <button id="add-song-btn" style="margin-top: 10px; padding: 8px 16px; background: #3b82f6; color: white; border: none; border-radius: 6px; cursor: pointer;">
+                添加示例歌曲
+            </button>
+        </div>
+
+        <div class="player-section">
+            <h2>3. 使用代码示例</h2>
+            <div class="code-block">
+&lt;!-- HTML方式 --&gt;
+&lt;music-player 
+    src="https://example.com/song.mp3"
+    title="歌曲名称"
+    artist="艺术家"
+    theme="dark"&gt;
+&lt;/music-player&gt;
+
+&lt;!-- JavaScript方式 --&gt;
+&lt;script&gt;
+import { MusicPlayer } from 'record-player'
+
+const player = new MusicPlayer({
+    autoplay: false,
+    volume: 0.8,
+    theme: 'dark'
+})
+
+player.addSong({
+    id: '1',
+    title: '歌曲名称',
+    artist: '艺术家',
+    duration: 180,
+    url: 'https://example.com/song.mp3',
+    cover: 'https://example.com/cover.jpg'
+})
+
+player.play()
+&lt;/script&gt;
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { MusicPlayer } from '../src/index.js'
+
+        // 编程方式示例
+        const playerContainer = document.getElementById('programmatic-player')
+        const addSongBtn = document.getElementById('add-song-btn')
+
+        // 创建播放器实例
+        const player = new MusicPlayer({
+            autoplay: false,
+            volume: 0.8,
+            theme: 'light'
+        })
+
+        // 创建播放器UI
+        const playerElement = document.createElement('div')
+        playerElement.style.cssText = `
+            width: 100%;
+            max-width: 400px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin: 0 auto;
+        `
+
+        // 创建控制按钮
+        const controls = document.createElement('div')
+        controls.style.cssText = `
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        `
+
+        const playBtn = document.createElement('button')
+        playBtn.textContent = '播放'
+        playBtn.style.cssText = `
+            padding: 8px 16px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        `
+
+        const pauseBtn = document.createElement('button')
+        pauseBtn.textContent = '暂停'
+        pauseBtn.style.cssText = `
+            padding: 8px 16px;
+            background: #6b7280;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        `
+
+        const stopBtn = document.createElement('button')
+        stopBtn.textContent = '停止'
+        stopBtn.style.cssText = `
+            padding: 8px 16px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        `
+
+        controls.appendChild(playBtn)
+        controls.appendChild(pauseBtn)
+        controls.appendChild(stopBtn)
+
+        playerElement.appendChild(controls)
+        playerContainer.appendChild(playerElement)
+
+        // 绑定事件
+        playBtn.addEventListener('click', () => {
+            player.play()
+        })
+
+        pauseBtn.addEventListener('click', () => {
+            player.pause()
+        })
+
+        stopBtn.addEventListener('click', () => {
+            player.stop()
+        })
+
+        addSongBtn.addEventListener('click', () => {
+            const song = {
+                id: Date.now().toString(),
+                title: '示例歌曲 ' + Math.floor(Math.random() * 1000),
+                artist: '示例艺术家',
+                duration: 180,
+                url: 'https://www.soundjay.com/misc/sounds/bell-ringing-05.wav',
+                cover: 'https://via.placeholder.com/60x60/3b82f6/ffffff?text=🎵'
+            }
+            
+            player.addSong(song)
+            player.play(song)
+            
+            // 更新按钮文本
+            addSongBtn.textContent = '已添加歌曲'
+            addSongBtn.disabled = true
+            setTimeout(() => {
+                addSongBtn.textContent = '添加示例歌曲'
+                addSongBtn.disabled = false
+            }, 2000)
+        })
+
+        // 监听播放器状态变化
+        player.on('onStateChange', (state) => {
+            console.log('播放器状态变化:', state)
+        })
+
+        player.on('onProgress', (currentTime, duration) => {
+            console.log('播放进度:', currentTime, duration)
+        })
+    </script>
+</body>
+</html> 

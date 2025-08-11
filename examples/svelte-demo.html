@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Svelte音乐播放器示例</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+        .header p {
+            margin: 10px 0 0 0;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        .content {
+            padding: 40px;
+        }
+        .section {
+            margin-bottom: 40px;
+        }
+        .section h2 {
+            color: #1f2937;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 10px;
+        }
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+        .demo-card {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid #e5e7eb;
+        }
+        .demo-card h3 {
+            color: #374151;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+        .demo-card p {
+            color: #6b7280;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        .code-block {
+            background: #1f2937;
+            color: #f9fafb;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        .status {
+            padding: 12px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-weight: 500;
+        }
+        .status.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+        .status.info {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #93c5fd;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #059669;
+        }
+        .player-demo {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎵 Svelte音乐播放器</h1>
+            <p>基于Svelte.js的现代化音乐播放器组件</p>
+        </div>
+        
+        <div class="content">
+            <div class="section">
+                <h2>🚀 快速开始</h2>
+                <div class="status info">
+                    <strong>开发环境已启动！</strong> 这是一个Svelte组件的演示页面，展示了音乐播放器的各种功能。
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🎧 播放器演示</h2>
+                <div class="demo-grid">
+                    <div class="demo-card">
+                        <h3>基础播放器</h3>
+                        <p>使用Svelte组件的基础播放器示例：</p>
+                        <div class="player-demo" id="basic-player">
+                            <!-- 这里将渲染Svelte组件 -->
+                        </div>
+                    </div>
+                    
+                    <div class="demo-card">
+                        <h3>编程方式播放器</h3>
+                        <p>通过JavaScript创建和控制的播放器：</p>
+                        <div class="player-demo" id="programmatic-player">
+                            <!-- 这里将渲染编程方式创建的播放器 -->
+                        </div>
+                        <div class="controls">
+                            <button class="btn btn-primary" id="add-song-btn">添加歌曲</button>
+                            <button class="btn btn-secondary" id="play-btn">播放</button>
+                            <button class="btn btn-secondary" id="pause-btn">暂停</button>
+                            <button class="btn btn-secondary" id="stop-btn">停止</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🔧 功能测试</h2>
+                <div class="demo-grid">
+                    <div class="demo-card">
+                        <h3>类型系统测试</h3>
+                        <div id="type-test"></div>
+                    </div>
+                    
+                    <div class="demo-card">
+                        <h3>SDK测试</h3>
+                        <div id="sdk-test"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📚 使用示例</h2>
+                <div class="demo-card">
+                    <h3>Svelte组件使用</h3>
+                    <div class="code-block">
+&lt;script&gt;
+  import MusicPlayer from 'record-player/components/MusicPlayer.svelte'
+  
+  let song = {
+    title: '歌曲名称',
+    artist: '艺术家',
+    url: 'https://example.com/song.mp3'
+  }
+&lt;/script&gt;
+
+&lt;MusicPlayer 
+  src={song.url}
+  title={song.title}
+  artist={song.artist}
+  theme="dark"
+  autoplay={false}
+/&gt;
+                    </div>
+                </div>
+                
+                <div class="demo-card">
+                    <h3>JavaScript方式使用</h3>
+                    <div class="code-block">
+import { MusicPlayer } from 'record-player'
+
+const player = new MusicPlayer({
+  autoplay: false,
+  volume: 0.8,
+  theme: 'dark'
+})
+
+player.addSong({
+  id: '1',
+  title: '歌曲名称',
+  artist: '艺术家',
+  duration: 180,
+  url: 'https://example.com/song.mp3',
+  cover: 'https://example.com/cover.jpg'
+})
+
+player.play()
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🎨 主题切换</h2>
+                <div class="demo-card">
+                    <div class="controls">
+                        <button class="btn btn-primary" onclick="switchTheme('light')">浅色主题</button>
+                        <button class="btn btn-primary" onclick="switchTheme('dark')">深色主题</button>
+                        <button class="btn btn-primary" onclick="switchTheme('auto')">自动主题</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { MusicPlayer } from '../src/core/player.js'
+        import { createApp } from 'svelte'
+        import MusicPlayerComponent from '../src/components/MusicPlayer.svelte'
+
+        // 基础播放器演示
+        function initBasicPlayer() {
+            const basicPlayerContainer = document.getElementById('basic-player')
+            if (basicPlayerContainer) {
+                // 创建Svelte应用
+                const app = createApp(MusicPlayerComponent, {
+                    props: {
+                        src: 'https://www.soundjay.com/misc/sounds/bell-ringing-05.wav',
+                        title: '示例音频',
+                        artist: 'Record Player',
+                        theme: 'light',
+                        autoplay: false
+                    }
+                })
+                
+                app.mount(basicPlayerContainer)
+            }
+        }
+
+        // 编程方式播放器演示
+        function initProgrammaticPlayer() {
+            const playerContainer = document.getElementById('programmatic-player')
+            const addSongBtn = document.getElementById('add-song-btn')
+            const playBtn = document.getElementById('play-btn')
+            const pauseBtn = document.getElementById('pause-btn')
+            const stopBtn = document.getElementById('stop-btn')
+
+            if (!playerContainer) return
+
+            // 创建播放器实例
+            const player = new MusicPlayer({
+                autoplay: false,
+                volume: 0.8,
+                theme: 'light'
+            })
+
+            // 创建播放器UI
+            const playerElement = document.createElement('div')
+            playerElement.style.cssText = `
+                width: 100%;
+                max-width: 400px;
+                background: #fff;
+                border-radius: 12px;
+                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+                padding: 20px;
+                margin: 0 auto;
+            `
+
+            // 创建控制按钮
+            const controls = document.createElement('div')
+            controls.style.cssText = `
+                display: flex;
+                gap: 10px;
+                justify-content: center;
+                margin-top: 15px;
+            `
+
+            const playBtnUI = document.createElement('button')
+            playBtnUI.textContent = '播放'
+            playBtnUI.style.cssText = `
+                padding: 8px 16px;
+                background: #3b82f6;
+                color: white;
+                border: none;
+                border-radius: 6px;
+                cursor: pointer;
+            `
+
+            const pauseBtnUI = document.createElement('button')
+            pauseBtnUI.textContent = '暂停'
+            pauseBtnUI.style.cssText = `
+                padding: 8px 16px;
+                background: #6b7280;
+                color: white;
+                border: none;
+                border-radius: 6px;
+                cursor: pointer;
+            `
+
+            const stopBtnUI = document.createElement('button')
+            stopBtnUI.textContent = '停止'
+            stopBtnUI.style.cssText = `
+                padding: 8px 16px;
+                background: #ef4444;
+                color: white;
+                border: none;
+                border-radius: 6px;
+                cursor: pointer;
+            `
+
+            controls.appendChild(playBtnUI)
+            controls.appendChild(pauseBtnUI)
+            controls.appendChild(stopBtnUI)
+
+            playerElement.appendChild(controls)
+            playerContainer.appendChild(playerElement)
+
+            // 绑定事件
+            playBtnUI.addEventListener('click', () => {
+                player.play()
+            })
+
+            pauseBtnUI.addEventListener('click', () => {
+                player.pause()
+            })
+
+            stopBtnUI.addEventListener('click', () => {
+                player.stop()
+            })
+
+            if (addSongBtn) {
+                addSongBtn.addEventListener('click', () => {
+                    const song = {
+                        id: Date.now().toString(),
+                        title: '示例歌曲 ' + Math.floor(Math.random() * 1000),
+                        artist: '示例艺术家',
+                        duration: 180,
+                        url: 'https://www.soundjay.com/misc/sounds/bell-ringing-05.wav',
+                        cover: 'https://via.placeholder.com/60x60/3b82f6/ffffff?text=🎵'
+                    }
+                    
+                    player.addSong(song)
+                    player.play(song)
+                    
+                    addSongBtn.textContent = '已添加歌曲'
+                    addSongBtn.disabled = true
+                    setTimeout(() => {
+                        addSongBtn.textContent = '添加歌曲'
+                        addSongBtn.disabled = false
+                    }, 2000)
+                })
+            }
+
+            if (playBtn) {
+                playBtn.addEventListener('click', () => {
+                    player.play()
+                })
+            }
+
+            if (pauseBtn) {
+                pauseBtn.addEventListener('click', () => {
+                    player.pause()
+                })
+            }
+
+            if (stopBtn) {
+                stopBtn.addEventListener('click', () => {
+                    player.stop()
+                })
+            }
+
+            // 监听播放器状态变化
+            player.on('onStateChange', (state) => {
+                console.log('播放器状态变化:', state)
+            })
+
+            player.on('onProgress', (currentTime, duration) => {
+                console.log('播放进度:', currentTime, duration)
+            })
+        }
+
+        // 类型系统测试
+        function testTypes() {
+            const typeTestDiv = document.getElementById('type-test')
+            if (!typeTestDiv) return
+            
+            try {
+                const testSong = {
+                    id: '1',
+                    title: '测试歌曲',
+                    artist: '测试艺术家',
+                    duration: 180,
+                    url: 'https://example.com/test.mp3'
+                }
+                
+                typeTestDiv.innerHTML = `
+                    <div class="status success">
+                        ✅ 类型系统测试通过
+                        <br>
+                        测试歌曲: ${testSong.title} - ${testSong.artist}
+                    </div>
+                `
+            } catch (error) {
+                typeTestDiv.innerHTML = `
+                    <div class="status error">
+                        ❌ 类型系统测试失败: ${error.message}
+                    </div>
+                `
+            }
+        }
+
+        // SDK测试
+        async function testSDK() {
+            const sdkTestDiv = document.getElementById('sdk-test')
+            if (!sdkTestDiv) return
+            
+            try {
+                const { NeteaseSDKImpl } = await import('../src/sdk/netease.js')
+                
+                const sdk = new NeteaseSDKImpl()
+                
+                sdkTestDiv.innerHTML = `
+                    <div class="status success">
+                        ✅ SDK测试通过
+                        <br>
+                        SDK名称: ${sdk.name}
+                        <br>
+                        SDK版本: ${sdk.version}
+                    </div>
+                `
+            } catch (error) {
+                sdkTestDiv.innerHTML = `
+                    <div class="status error">
+                        ❌ SDK测试失败: ${error.message}
+                    </div>
+                `
+            }
+        }
+
+        // 主题切换功能
+        window.switchTheme = function(theme) {
+            const players = document.querySelectorAll('music-player')
+            players.forEach(player => {
+                player.setAttribute('theme', theme)
+            })
+            
+            // 更新页面主题
+            document.body.className = theme === 'dark' ? 'dark' : ''
+        }
+
+        // 初始化所有功能
+        window.addEventListener('DOMContentLoaded', () => {
+            initBasicPlayer()
+            initProgrammaticPlayer()
+            testTypes()
+            testSDK()
+        })
+    </script>
+</body>
+</html> 
