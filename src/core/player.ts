@@ -39,7 +39,7 @@ export class MusicPlayer {
     this.audio = new Audio()
     this.volume = this.config.volume || 1
     this.playMode = this.config.playMode || PlayMode.SEQUENCE
-    
+
     this.initAudio()
   }
 
@@ -52,21 +52,33 @@ export class MusicPlayer {
 
     // 监听音频事件
     this.audio.addEventListener('loadstart', () => {
-      this.setState(PlayerState.LOADING)
+      // 只有在非播放状态下才设置为LOADING
+      if (this.state !== PlayerState.PLAYING) {
+        this.setState(PlayerState.LOADING)
+      }
     })
 
     this.audio.addEventListener('canplay', () => {
-      this.setState(PlayerState.LOADED)
+      // 只有在LOADING状态下才设置为LOADED
+      if (this.state === PlayerState.LOADING) {
+        this.setState(PlayerState.LOADED)
+      }
       this.duration = this.audio.duration
       this.events.onProgress?.(this.currentTime, this.duration)
     })
 
     this.audio.addEventListener('play', () => {
-      this.setState(PlayerState.PLAYING)
+      // 只有在LOADED或PAUSED状态下才设置为PLAYING
+      if (this.state === PlayerState.LOADED || this.state === PlayerState.PAUSED) {
+        this.setState(PlayerState.PLAYING)
+      }
     })
 
     this.audio.addEventListener('pause', () => {
-      this.setState(PlayerState.PAUSED)
+      // 只有在PLAYING状态下才设置为PAUSED
+      if (this.state === PlayerState.PLAYING) {
+        this.setState(PlayerState.PAUSED)
+      }
     })
 
     this.audio.addEventListener('ended', () => {
@@ -139,7 +151,11 @@ export class MusicPlayer {
           this.currentIndex = index
           const song = this.playlist[index]
           this.loadSong(song)
-          this.audio.play().then(resolve).catch(reject)
+
+          // 等待音频加载完成后再播放
+          this.waitForAudioReady().then(() => {
+            this.audio.play().then(resolve).catch(reject)
+          }).catch(reject)
         } else if (this.currentSong) {
           // 播放当前歌曲
           this.audio.play().then(resolve).catch(reject)
@@ -153,18 +169,40 @@ export class MusicPlayer {
   }
 
   /**
-   * 播放指定索引的歌曲
+   * 等待音频准备就绪
    */
-  // private playSong(index: number): void {
-  //   if (!this.playlist || index < 0 || index >= this.playlist.length) {
-  //     throw new Error('无效的歌曲索引')
-  //   }
+  private waitForAudioReady(): Promise<void> {
+    return new Promise((resolve, reject) => {
+      // 如果音频已经可以播放，直接解析
+      if (this.audio.readyState >= 2) { // HAVE_CURRENT_DATA
+        resolve()
+        return
+      }
 
-  //   this.currentIndex = index
-  //   const song = this.playlist[index]
-  //   this.loadSong(song)
-  //   this.play()
-  // }
+      // 监听音频加载完成事件
+      const onCanPlay = () => {
+        this.audio.removeEventListener('canplay', onCanPlay)
+        this.audio.removeEventListener('error', onError)
+        resolve()
+      }
+
+      const onError = (e: Event) => {
+        this.audio.removeEventListener('canplay', onCanPlay)
+        this.audio.removeEventListener('error', onError)
+        reject(new Error('音频加载失败'))
+      }
+
+      this.audio.addEventListener('canplay', onCanPlay)
+      this.audio.addEventListener('error', onError)
+
+      // 设置超时，避免无限等待
+      setTimeout(() => {
+        this.audio.removeEventListener('canplay', onCanPlay)
+        this.audio.removeEventListener('error', onError)
+        reject(new Error('音频加载超时'))
+      }, 30000) // 30秒超时
+    })
+  }
 
   /**
    * 加载歌曲
@@ -277,5 +315,4 @@ export class MusicPlayer {
     this.audio.remove()
     this.events = {}
   }
-} 
- 
+}
